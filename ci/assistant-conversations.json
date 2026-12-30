@@ -1,0 +1,26 @@
+{
+  "conversations": [
+    {
+      "title": "Planning the spring show",
+      "text": "Maya: The spring show opens in April and the lighting budget is still open.\nTheo: The lighting budget covers twelve lamps, and the show needs sixteen.\nMaya: Sixteen lamps is too many for the theatre.\nTheo: By the way, did anyone feed the cat?\nMaya: Yes, the cat is fed.\nTheo: Back to the lighting budget, we could rent four lamps.\nMaya: Renting lamps is a great idea, I love it.\nTheo: Then the lighting budget is settled."
+    },
+    {
+      "title": "The broken printer",
+      "text": "Ines: The printer is broken again and I hate it.\nOmar: The nozzle is jammed, this is terrible.\nInes: The printer failed twice this week.\nOmar: A new nozzle is on the way."
+    },
+    {
+      "title": "Choosing a paint",
+      "text": "Priya: The blue paint is beautiful.\nLena: I agree, the blue paint is lovely and bright.\nSam: The green paint is good too.\nPriya: Then blue paint for the wall."
+    }
+  ],
+  "collections": [
+    {
+      "name": "Spring show",
+      "description": "Everything about the show",
+      "conversations": [
+        "Planning the spring show",
+        "The broken printer"
+      ]
+    }
+  ]
+}
