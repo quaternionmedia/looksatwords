@@ -56,7 +56,7 @@ The settings that matter are not flags:
   could be pointed at another machine is how "served to this machine only" stops
   being true.
 
-`LOOKSATWORDS_OLLAMA_MODEL` picks the model for generation, default `llama3.1`.
+`LOOKSATWORDS_OLLAMA_MODEL` picks the model for generation, default `qwen2.5-coder:7b`.
 Its host is loopback for the same reason and is likewise not a setting.
 
 ### `run`

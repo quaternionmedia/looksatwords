@@ -6,15 +6,20 @@ import ollama
 #
 # THE MODEL IS A SETTING. Which model a machine has pulled is that machine's
 # business, and a hardcoded name fails with a 404 naming the model rather than
-# the fix -- `llama3.1` against a box holding only `qwen2.5-coder:7b` is the
-# run that established this.
+# the fix, so a box that holds another says which here.
+#
+# THE DEFAULT IS OPENLY LICENSED. The open-license record covers model weights
+# as it covers code: `qwen2.5-coder:7b` is Apache-2.0, and it is the model
+# `qmcp localmodel` stands up, so a machine set up for the harness has it.
+# Read the license for the exact size -- the 3b of the same family is not open.
 #
 # THE HOST IS NOT A SETTING. It is loopback. A client that could be pointed at
 # another machine is how "generated on this machine only" stops being true, and
 # every corpus this project sits beside makes the same split: the port moves,
 # the host does not. Here not even the port moves, because Ollama publishes one.
 HOST = "http://localhost:11434"
-MODEL = os.environ.get("LOOKSATWORDS_OLLAMA_MODEL", "llama3.1")
+DEFAULT_MODEL = "qwen2.5-coder:7b"
+MODEL = os.environ.get("LOOKSATWORDS_OLLAMA_MODEL", DEFAULT_MODEL)
 
 host_url = HOST
 publisher = "Made by Ollama"
