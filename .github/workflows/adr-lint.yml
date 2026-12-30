@@ -3,10 +3,13 @@ name: ADR lint
 # SEED FILE: copy verbatim into a forking project's .github/workflows/
 # (see adr/README.md's "CI enforcement" section).
 #
-# Enforces all four checks the decision-record-discipline record names:
+# Enforces the four checks the decision-record-discipline record names:
 # banned vocabulary in a pre-ratification draft, a numbered filename whose
 # Status is not ratified, an edit to a ratified record's body outside its
-# Amendments section, and an index/directory mismatch.
+# Amendments section, and an index/directory mismatch. A fifth step refuses a
+# copy of a seed page that still shows its `<name>` placeholder to a reader,
+# which is what a verbatim copy of the seed's `adr/` carries until the name is
+# substituted.
 #
 # Only this YAML file is copied. The lint itself runs from
 # $QM_SUBMODULE/project-seed/ci/adr_lint.py -- inside the submodule the
@@ -23,12 +26,6 @@ name: ADR lint
 #                   `governance/qm` is the documented default. A project that
 #                   mounts it somewhere else sets the path once here rather
 #                   than repeating it in every step.
-#
-#                   This used to name a project and where it mounted, which
-#                   was a claim with an expiry date: the project moved to the
-#                   default and the sentence stayed, describing a state that
-#                   had ended and referring to a pull request that had merged.
-#                   The knob is documented by what it does.
 #   RECORDS_DIR  -- leave empty for the branch-per-project model. Set it to a
 #                   local path (adr) only if this project keeps adr/ in its
 #                   own working tree instead of on its governance branch.
@@ -38,16 +35,13 @@ on:
     branches: [main]
   pull_request:
 
-# One run per branch per workflow. A second push supersedes the first: nobody
-# reads the result of a run whose commit has already been replaced, and the
-# minutes are real -- 55 of this repository's 129 runs on 2026-08-11 came from
-# five iterative pushes to two pull request branches, where only the last
-# mattered.
+# One run per branch per workflow. A second push supersedes the first: the
+# result of a run whose commit has been replaced is not read, and its minutes
+# are billed.
 #
-# Cancellation is scoped to pull requests deliberately. On the default branch
-# and on a project branch the run IS the record of what that commit reported,
-# and cancelling it to start a newer one destroys the only evidence that the
-# earlier commit was ever checked.
+# Cancellation applies to pull requests only. On the default branch and on a
+# project branch the run is the record of what that commit reported, and
+# cancelling it would remove the only evidence that the commit was checked.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -65,9 +59,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          # Only the governance submodule, initialised below. `submodules: true`
+          # is all-or-nothing: a project with a private submodule the runner
+          # has no credential for fails the checkout before the lint runs.
+          submodules: false
           # Full history: the append-only check diffs against the base.
           fetch-depth: 0
+
+      # Not `--depth 1`: the append-only check diffs `adr/` between the base
+      # commit's pin and this one's, and a depth-1 clone holds only this pin.
+      # The first pull request that moves a pin would fail with `bad object`.
+      - name: Check out the governance submodule only
+        run: git submodule update --init "$QM_SUBMODULE"
 
       - uses: actions/setup-python@v5
         with:
@@ -106,4 +109,35 @@ jobs:
           python "$QM_SUBMODULE/project-seed/ci/adr_lint.py" \
             --records-dir "$records" \
             --index "$records/README.md" \
+            ${{ steps.base.outputs.ref && format('--base-ref {0}', steps.base.outputs.ref) }}
+
+      # A seed carries placeholders on purpose; a copy that keeps one is a
+      # template being shown to its reader. The copy is this project's records
+      # directory, which `adr/README.md` says to copy from the seed and then
+      # substitute, and the seed is read out of the same submodule, so the two
+      # are compared at the pin this project holds. The repository's name is
+      # the suggested substitution, and the branch is read when it is absent.
+      - name: No copy shows a template to its reader
+        run: |
+          records="${RECORDS_DIR:-$QM_SUBMODULE/adr}"
+          python "$QM_SUBMODULE/project-seed/ci/check_placeholders.py" \
+            --seed "$QM_SUBMODULE/project-seed/adr" \
+            --copy "$records" \
+            --instance "${{ github.event.repository.name }}"
+
+      # Tool involvement is disclosed in a `Tools:` note and nowhere else:
+      # `records/DRAFT-human-only-contributorship.md`. A contributor is someone
+      # who can be asked why, and reached to answer.
+      #
+      # What it reads:
+      #   - records prose, for a vendor or model name outside a code span
+      #   - commit subjects in the range
+      #   - commit trailers and the author field in the range
+      # It does not read the committer, because every squash merge on GitHub is
+      # committed by the forge's own `noreply@` identity.
+      - name: No vendor or model name outside a Tools note
+        run: |
+          records="${RECORDS_DIR:-$QM_SUBMODULE/adr}"
+          python "$QM_SUBMODULE/project-seed/ci/check_attribution.py" \
+            --records-dir "$records" \
             ${{ steps.base.outputs.ref && format('--base-ref {0}', steps.base.outputs.ref) }}
