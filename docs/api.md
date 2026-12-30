@@ -289,7 +289,7 @@ Generate a synthetic conversation using Ollama LLM.
 }
 ```
 
-**Requirements:** Ollama must be running with `llama3.1` model.
+**Requirements:** Ollama must be running with the `qwen2.5-coder:7b` model, or the one `LOOKSATWORDS_OLLAMA_MODEL` names.
 
 ---
 
@@ -631,7 +631,7 @@ Generate synthetic news articles using LLM.
 }
 ```
 
-**Requirements:** Ollama must be running with `llama3.1` model.
+**Requirements:** Ollama must be running with the `qwen2.5-coder:7b` model, or the one `LOOKSATWORDS_OLLAMA_MODEL` names.
 
 ---
 

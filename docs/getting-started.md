@@ -87,7 +87,7 @@ python -m nltk.downloader all
 For AI-powered text generation, install [Ollama](https://ollama.com/download):
 
 ```bash
-ollama run llama3.1
+ollama pull qwen2.5-coder:7b
 ```
 
 ## Optional: GNews

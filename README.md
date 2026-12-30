@@ -37,7 +37,7 @@ uv run looksatwords serve
 for this reader; `LOOKSATWORDS_PORT` moves it, and `serve --help` prints it.
 
 Generation needs a local [Ollama][ollama]. **The host is loopback and is not a
-setting; the model is** — `LOOKSATWORDS_OLLAMA_MODEL`, default `llama3.1`.
+setting; the model is** — `LOOKSATWORDS_OLLAMA_MODEL`, default `qwen2.5-coder:7b`.
 `LOOKSATWORDS_DB` moves the database, which is what anything demonstrating the
 tool should use.
 
